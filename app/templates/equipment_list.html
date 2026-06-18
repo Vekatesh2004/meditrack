@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Equipment List{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>🔧 Equipment List</h2>
+    <a href="{{ url_for('add_equipment') }}" class="btn btn-primary">+ Add Equipment</a>
+</div>
+
+<!-- Filters -->
+<form method="GET" class="row g-3 mb-4">
+    <div class="col-md-4">
+        <select name="department" class="form-select" aria-label="Filter by department">
+            <option value="">All Departments</option>
+            {% for dept in departments %}
+            <option value="{{ dept }}" {% if dept == selected_department %}selected{% endif %}>{{ dept }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-4">
+        <select name="status" class="form-select" aria-label="Filter by status">
+            <option value="">All Statuses</option>
+            {% for s in statuses %}
+            <option value="{{ s }}" {% if s == selected_status %}selected{% endif %}>{{ s }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-4">
+        <button type="submit" class="btn btn-outline-primary">Filter</button>
+        <a href="{{ url_for('list_equipment') }}" class="btn btn-outline-secondary">Clear</a>
+    </div>
+</form>
+
+{% if equipment_list %}
+<div class="table-responsive">
+    <table class="table table-hover">
+        <thead class="table-dark">
+            <tr>
+                <th>Name</th>
+                <th>Serial Number</th>
+                <th>Department</th>
+                <th>Purchase Date</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for eq in equipment_list %}
+            <tr>
+                <td>{{ eq.equipment_name }}</td>
+                <td><code>{{ eq.serial_number }}</code></td>
+                <td>{{ eq.department }}</td>
+                <td>{{ eq.purchase_date.strftime('%Y-%m-%d') }}</td>
+                <td>
+                    {% if eq.status == 'Active' %}
+                        <span class="badge bg-success">{{ eq.status }}</span>
+                    {% elif eq.status == 'Under Maintenance' %}
+                        <span class="badge bg-warning text-dark">{{ eq.status }}</span>
+                    {% else %}
+                        <span class="badge bg-danger">{{ eq.status }}</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <a href="{{ url_for('equipment_detail', equipment_id=eq.equipment_id) }}" class="btn btn-sm btn-info">Details</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="alert alert-info">
+    No equipment found. <a href="{{ url_for('add_equipment') }}">Add your first equipment.</a>
+</div>
+{% endif %}
+{% endblock %}

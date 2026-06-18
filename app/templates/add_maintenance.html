@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Add Maintenance Log{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">🛠️ Add Maintenance Log</h2>
+<p class="text-muted">For: <strong>{{ equipment.equipment_name }}</strong> ({{ equipment.serial_number }})</p>
+
+<div class="card">
+    <div class="card-body">
+        <form method="POST">
+            <div class="mb-3">
+                <label for="maintenance_date" class="form-label">Maintenance Date</label>
+                <input type="date" class="form-control" id="maintenance_date" name="maintenance_date" required>
+            </div>
+
+            <div class="mb-3">
+                <label for="technician_name" class="form-label">Technician Name</label>
+                <input type="text" class="form-control" id="technician_name" name="technician_name"
+                       placeholder="e.g. John Smith" required>
+            </div>
+
+            <div class="mb-3">
+                <label for="issue_reported" class="form-label">Issue Reported</label>
+                <textarea class="form-control" id="issue_reported" name="issue_reported" rows="3"
+                          placeholder="Describe the issue or reason for maintenance..." required></textarea>
+            </div>
+
+            <div class="mb-3">
+                <label for="resolution_notes" class="form-label">Resolution Notes</label>
+                <textarea class="form-control" id="resolution_notes" name="resolution_notes" rows="3"
+                          placeholder="Describe what was done to resolve the issue..." required></textarea>
+            </div>
+
+            <div class="mb-3">
+                <label for="next_due_date" class="form-label">Next Due Date</label>
+                <input type="date" class="form-control" id="next_due_date" name="next_due_date" required>
+            </div>
+
+            <button type="submit" class="btn btn-success">Save Maintenance Log</button>
+            <a href="{{ url_for('equipment_detail', equipment_id=equipment.equipment_id) }}" class="btn btn-secondary">Cancel</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

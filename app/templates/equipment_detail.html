@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}{{ equipment.equipment_name }} - Details{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>🔍 {{ equipment.equipment_name }}</h2>
+    <a href="{{ url_for('list_equipment') }}" class="btn btn-outline-secondary">← Back to List</a>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header"><strong>Equipment Information</strong></div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tr><th>Serial Number:</th><td><code>{{ equipment.serial_number }}</code></td></tr>
+                    <tr><th>Department:</th><td>{{ equipment.department }}</td></tr>
+                    <tr><th>Purchase Date:</th><td>{{ equipment.purchase_date.strftime('%Y-%m-%d') }}</td></tr>
+                    <tr>
+                        <th>Status:</th>
+                        <td>
+                            {% if equipment.status == 'Active' %}
+                                <span class="badge bg-success">{{ equipment.status }}</span>
+                            {% elif equipment.status == 'Under Maintenance' %}
+                                <span class="badge bg-warning text-dark">{{ equipment.status }}</span>
+                            {% else %}
+                                <span class="badge bg-danger">{{ equipment.status }}</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header"><strong>Update Status</strong></div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('update_status', equipment_id=equipment.equipment_id) }}">
+                    <div class="input-group">
+                        <select name="status" class="form-select" aria-label="Update status">
+                            <option value="Active" {% if equipment.status == 'Active' %}selected{% endif %}>Active</option>
+                            <option value="Under Maintenance" {% if equipment.status == 'Under Maintenance' %}selected{% endif %}>Under Maintenance</option>
+                            <option value="Decommissioned" {% if equipment.status == 'Decommissioned' %}selected{% endif %}>Decommissioned</option>
+                        </select>
+                        <button type="submit" class="btn btn-warning">Update</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Maintenance History -->
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4>🛠️ Maintenance History</h4>
+    <a href="{{ url_for('add_maintenance', equipment_id=equipment.equipment_id) }}" class="btn btn-success">+ Add Maintenance Log</a>
+</div>
+
+{% if logs %}
+<div class="table-responsive">
+    <table class="table table-striped">
+        <thead class="table-dark">
+            <tr>
+                <th>Date</th>
+                <th>Technician</th>
+                <th>Issue Reported</th>
+                <th>Resolution</th>
+                <th>Next Due</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for log in logs %}
+            <tr {% if log.is_overdue %}class="overdue"{% endif %}>
+                <td>{{ log.maintenance_date.strftime('%Y-%m-%d') }}</td>
+                <td>{{ log.technician_name }}</td>
+                <td>{{ log.issue_reported }}</td>
+                <td>{{ log.resolution_notes }}</td>
+                <td>{{ log.next_due_date.strftime('%Y-%m-%d') }}</td>
+                <td>
+                    {% if log.is_overdue %}
+                        <span class="badge bg-danger">Overdue</span>
+                    {% else %}
+                        <span class="badge bg-success">On Track</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="alert alert-info">
+    No maintenance records yet. <a href="{{ url_for('add_maintenance', equipment_id=equipment.equipment_id) }}">Add the first one.</a>
+</div>
+{% endif %}
+{% endblock %}

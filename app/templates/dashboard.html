@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">📊 Dashboard</h2>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card card-stats card-total">
+            <div class="card-body">
+                <h5 class="card-title text-muted">Total Equipment</h5>
+                <h2>{{ total_equipment }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card card-stats card-active">
+            <div class="card-body">
+                <h5 class="card-title text-muted">Active</h5>
+                <h2 class="text-success">{{ active_count }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card card-stats card-maintenance">
+            <div class="card-body">
+                <h5 class="card-title text-muted">Under Maintenance</h5>
+                <h2 class="text-warning">{{ maintenance_count }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card card-stats card-decommissioned">
+            <div class="card-body">
+                <h5 class="card-title text-muted">Decommissioned</h5>
+                <h2 class="text-danger">{{ decommissioned_count }}</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h4 class="mb-3">⚠️ Overdue Maintenance</h4>
+{% if overdue_logs %}
+<div class="table-responsive">
+    <table class="table table-striped">
+        <thead class="table-warning">
+            <tr>
+                <th>Equipment</th>
+                <th>Serial Number</th>
+                <th>Department</th>
+                <th>Last Maintenance</th>
+                <th>Next Due Date</th>
+                <th>Days Overdue</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for log in overdue_logs %}
+            <tr class="overdue">
+                <td>{{ log.equipment.equipment_name }}</td>
+                <td>{{ log.equipment.serial_number }}</td>
+                <td>{{ log.equipment.department }}</td>
+                <td>{{ log.maintenance_date.strftime('%Y-%m-%d') }}</td>
+                <td>{{ log.next_due_date.strftime('%Y-%m-%d') }}</td>
+                <td><span class="badge bg-danger">{{ (today - log.next_due_date).days if today else '' }} days</span></td>
+                <td>
+                    <a href="{{ url_for('equipment_detail', equipment_id=log.equipment_id) }}" class="btn btn-sm btn-primary">View</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="alert alert-success">
+    ✅ No overdue maintenance items. All equipment is up to date!
+</div>
+{% endif %}
+{% endblock %}
