@@ -1,26 +1,16 @@
-# ── Stage 1: Build the React app ──────────────────────────────
-FROM node:18-alpine AS builder
+# ── MediTrack Flask Application ───────────────────────────────
+FROM python:3.11-slim
 
 WORKDIR /app
 
-COPY package*.json ./
-RUN npm install
+# Install dependencies
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
 
+# Copy application code
 COPY . .
-RUN npm run build
 
-# ── Stage 2: Serve with Nginx ─────────────────────────────────
-FROM nginx:alpine
+EXPOSE 5000
 
-# Remove default Nginx welcome page
-RUN rm -rf /usr/share/nginx/html/*
-
-# Copy the built React files from Stage 1
-COPY --from=builder /app/dist /usr/share/nginx/html
-
-# Copy custom Nginx config (we'll create this next)
-COPY nginx.conf /etc/nginx/conf.d/default.conf
-
-EXPOSE 80
-
-CMD ["nginx", "-g", "daemon off;"]
+# Run with Gunicorn
+CMD ["gunicorn", "--bind", "0.0.0.0:5000", "--workers", "3", "run:app"]
